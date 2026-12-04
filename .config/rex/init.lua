@@ -41,4 +41,23 @@ rex.action{
   end,
 }
 
-rex.bind("ctrl+f", "project")
+rex.bind("cmd+o", "project")
+
+-- Pick from `fc -rl 1` output and return the entry's number.
+-- Called by the Ctrl+R widget in ~/.zshrc.
+rex.action{
+  name = "history",
+  title = "Search Shell History",
+  args = { entries = "string" },
+  run = function(_, args)
+    local items = {}
+    for line in args.entries:gmatch("[^\n]+") do
+      local number, command = line:match("^%s*(%d+)%*?%s+(.+)$")
+      if number and #items < 2000 then
+        table.insert(items, { id = number, title = command })
+      end
+    end
+    local choice = rex.ui.pick{ title = "History", items = items }
+    return choice and tonumber(choice)
+  end,
+}

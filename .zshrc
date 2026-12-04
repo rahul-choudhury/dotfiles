@@ -10,7 +10,19 @@ setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_IGNORE_SPACE
 setopt HIST_SAVE_NO_DUPS
 
-source <(fzf --zsh)
+# Ctrl+R: search history in Rex's picker, or with zsh's own search elsewhere.
+if [[ $TERM_PROGRAM == rex ]]; then
+  function rex-history {
+    local n=$(rex do history entries="$(fc -rl 1)" 2>/dev/null)
+    [[ -n $n ]] && BUFFER=$history[$n] CURSOR=$#BUFFER
+    zle reset-prompt
+  }
+  zle -N rex-history
+  bindkey '^R' rex-history
+  bindkey -M vicmd '^R' rex-history
+else
+  bindkey '^R' history-incremental-search-backward
+fi
 
 fpath=($HOME/.docker/completions $fpath)
 
