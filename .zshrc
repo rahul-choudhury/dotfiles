@@ -5,6 +5,9 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# Set here because macOS's /etc/zshrc overrides values from .zshenv.
+HISTSIZE=50000
+SAVEHIST=10000
 setopt SHARE_HISTORY
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_IGNORE_SPACE
@@ -13,7 +16,7 @@ setopt HIST_SAVE_NO_DUPS
 # Ctrl+R: search history in Rex's picker, or with zsh's own search elsewhere.
 if [[ $TERM_PROGRAM == rex ]]; then
   function rex-history {
-    local n=$(rex do history entries="$(fc -rl 1)" 2>/dev/null)
+    local n=$(rex do history entries="$(fc -rl 1 | head -2000)" 2>/dev/null)
     [[ -n $n ]] && BUFFER=$history[$n] CURSOR=$#BUFFER
     zle reset-prompt
   }
