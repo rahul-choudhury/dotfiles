@@ -27,8 +27,6 @@ else
   bindkey '^R' history-incremental-search-backward
 fi
 
-fpath=($HOME/.docker/completions $fpath)
-
 autoload -Uz compinit
 compinit
 
@@ -37,8 +35,6 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' rehash true
 
 alias vim=nvim
-alias cdp='cd ~/code/personal/'
-alias cdw='cd ~/code/work/'
 alias ls='ls --color=auto'
 alias ll='ls -lAhsF --color=auto'
 

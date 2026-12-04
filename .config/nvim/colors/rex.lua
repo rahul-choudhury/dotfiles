@@ -159,6 +159,8 @@ local groups = {
   TreesitterContext = { bg = raised },
   TreesitterContextLineNumber = { fg = comment, bg = raised },
   BlinkCmpMenuBorder = { link = "FloatBorder" },
+  BlinkCmpDocBorder = { link = "FloatBorder" },
+  BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
   BlinkCmpDocSeparator = { link = "FloatBorder" },
   BlinkCmpLabelMatch = { link = "PmenuMatch" },
   MiniPickMatchCurrent = { link = "PmenuSel" },

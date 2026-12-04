@@ -115,8 +115,6 @@ vim.opt.termguicolors = true
 
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
-vim.keymap.set("n", "]q", "<cmd>cnext<cr>", { desc = "Next quickfix item" })
-vim.keymap.set("n", "[q", "<cmd>cprev<cr>", { desc = "Previous quickfix item" })
 vim.keymap.set("n", "<leader>q", "<cmd>cclose<cr>", { desc = "Close quickfix list" })
 
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -164,10 +162,6 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
-vim.keymap.set("n", "[c", function()
-  require("treesitter-context").go_to_context(vim.v.count1)
-end, { silent = true })
-
 for server, config in pairs(lsps) do
   vim.lsp.config(server, config)
 end
@@ -189,22 +183,9 @@ require("blink.cmp").setup({
   keymap = { preset = "default" },
   cmdline = { enabled = false },
   completion = {
-    menu = {
-      winhighlight = "Normal:Normal,FloatBorder:FloatBorder,CursorLine:BlinkCmpMenuSelection,Search:None",
-    },
-    documentation = {
-      window = {
-        max_width = float_max_width,
-        winhighlight = "Normal:Normal,FloatBorder:FloatBorder,EndOfBuffer:Normal",
-      },
-    },
+    documentation = { window = { max_width = float_max_width } },
   },
-  signature = {
-    window = {
-      max_width = float_max_width,
-      winhighlight = "Normal:Normal,FloatBorder:FloatBorder",
-    },
-  },
+  signature = { window = { max_width = float_max_width } },
 })
 
 require("conform").setup({
