@@ -38,6 +38,15 @@ alias vim=nvim
 alias ls='ls --color=auto'
 alias ll='ls -lAhsF --color=auto'
 
+# Save links to read later, or open the list when given none.
+later() {
+  local file=~/read-later/read-later.md url
+  (( $# )) || { $EDITOR $file; return }
+  for url; do
+    grep -qxF -e "- [ ] $url" -e "- [x] $url" $file || echo "- [ ] $url" >> $file
+  done
+}
+
 function vi-yank-pbcopy {
     zle vi-yank
     echo "$CUTBUFFER" | pbcopy -i
