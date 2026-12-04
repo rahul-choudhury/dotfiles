@@ -1,10 +1,8 @@
 local home = os.getenv("HOME")
 
--- Tabs for a new project, in order. An empty command is a plain shell.
-local tabs = {
-  { label = "agent", command = "claude" },
-  { label = "shell", command = "" },
-}
+-- Commands for a new project's tabs, in order. An empty one is a plain shell.
+-- Tabs are left unnamed so Rex can show what's running in them.
+local tabs = { "claude", "" }
 
 -- Pick a project, then switch to its session, creating it if needed.
 rex.action{
@@ -34,12 +32,11 @@ rex.action{
     end
 
     local windows = {}
-    for _, tab in ipairs(tabs) do
+    for _, command in ipairs(tabs) do
       local options = { cwd = dir }
       -- Typed into a shell, so quitting the program leaves the tab open.
-      if tab.command ~= "" then options.initial_input = tab.command .. "\r" end
+      if command ~= "" then options.initial_input = command .. "\r" end
       table.insert(windows, {
-        window_label = tab.label,
         layout = rex.layout.block{
           flavor = "com.superlogical.terminal.shell",
           options = options,
