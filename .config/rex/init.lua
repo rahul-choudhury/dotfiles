@@ -1,0 +1,44 @@
+local home = os.getenv("HOME")
+
+-- Pick a project, then switch to its session, creating it if needed.
+rex.action{
+  name = "project",
+  title = "Open Project…",
+  run = function()
+    local code = home .. "/code/"
+    local found = rex.exec({
+      "find", code .. "personal", code .. "work", code .. "misc",
+      "-mindepth", "1", "-maxdepth", "1", "-type", "d",
+    })
+    local items = {}
+    for dir in found.stdout:gmatch("[^\n]+") do
+      local group, name = dir:match("([^/]+)/([^/]+)$")
+      table.insert(items, { id = dir, title = name, subtitle = group, icon = "folder" })
+    end
+    table.sort(items, function(a, b) return a.title < b.title end)
+
+    local dir = rex.ui.pick{ title = "Open project", items = items }
+    if not dir then return end
+
+    local name = dir:match("[^/]+$")
+    for _, session in ipairs(rex.call("session.list").sessions or {}) do
+      if session.label == name then
+        return rex.client.queue("session.select", { session_id = session.session_id })
+      end
+    end
+
+    local session, err = rex.call("session.create", {
+      label = name,
+      initial_windows = { {
+        layout = rex.layout.block{
+          flavor = "com.superlogical.terminal.shell",
+          options = { cwd = dir },
+        },
+      } },
+    })
+    if err then error(err, 0) end
+    rex.client.queue("session.select", { session_id = session.session_id })
+  end,
+}
+
+rex.bind("ctrl+f", "project")

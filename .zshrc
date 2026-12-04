@@ -11,7 +11,6 @@ setopt HIST_IGNORE_SPACE
 setopt HIST_SAVE_NO_DUPS
 
 source <(fzf --zsh)
-bindkey -s ^f "tmux-sessionizer\n"
 
 fpath=($HOME/.docker/completions $fpath)
 
