@@ -23,7 +23,6 @@ local treesitter_languages = {
 }
 
 local plugins = {
-  { src = "https://github.com/rebelot/kanagawa.nvim" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter.git" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-context.git" },
   { src = "https://github.com/neovim/nvim-lspconfig.git" },
@@ -145,38 +144,8 @@ vim.api.nvim_create_user_command("PackUpdate", function()
 end, {})
 
 vim.pack.add(plugins, { load = true, confirm = false })
-require("kanagawa").setup({
-  colors = {
-    theme = {
-      all = {
-        ui = { bg_gutter = "none" },
-      },
-    },
-  },
-  overrides = function(colors)
-    local ui = colors.theme.ui
-    -- Keep bordered floats flush with the editor, without dark surrounds.
-    return {
-      NormalFloat = { fg = ui.fg, bg = ui.bg },
-      FloatBorder = { fg = ui.float.fg_border, bg = ui.bg },
-      FloatTitle = { fg = ui.special, bg = ui.bg },
-      Pmenu = { fg = ui.fg, bg = ui.bg },
-      PmenuKind = { fg = ui.fg_dim, bg = ui.bg },
-      PmenuExtra = { fg = ui.special, bg = ui.bg },
-      PmenuSbar = { bg = ui.bg },
-      BlinkCmpMenuBorder = { link = "FloatBorder" },
-      BlinkCmpDocSeparator = { link = "FloatBorder" },
-    }
-  end,
-})
-if vim.env.TERM_PROGRAM == "rex" then
-  -- Leave 'background' unset so Neovim follows Rex between light and dark.
-  vim.cmd.colorscheme("rex")
-else
-  -- Fixed dark palette to match Ghostty.
-  vim.opt.background = "dark"
-  vim.cmd.colorscheme("kanagawa-dragon")
-end
+-- Follows Rex between light and dark.
+vim.cmd.colorscheme("rex")
 
 require("nvim-treesitter").install(treesitter_languages)
 vim.api.nvim_create_autocmd("FileType", {
