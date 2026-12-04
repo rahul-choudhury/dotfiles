@@ -23,16 +23,16 @@ local treesitter_languages = {
 }
 
 local plugins = {
-  { src = "https://github.com/rktjmp/lush.nvim" },
-  { src = "https://github.com/zenbones-theme/zenbones.nvim" },
+  { src = "https://github.com/rebelot/kanagawa.nvim" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter.git" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-context.git" },
-  { src = "https://github.com/OXY2DEV/markview.nvim.git" },
   { src = "https://github.com/neovim/nvim-lspconfig.git" },
   { src = "https://github.com/saghen/blink.cmp.git", version = vim.version.range("1") },
   { src = "https://github.com/stevearc/conform.nvim.git" },
-  { src = "https://github.com/ibhagwan/fzf-lua.git" },
+  { src = "https://github.com/nvim-mini/mini.pick" },
+  { src = "https://github.com/nvim-mini/mini.icons" },
   { src = "https://github.com/tpope/vim-fugitive.git" },
+  { src = "https://github.com/sindrets/diffview.nvim" },
   { src = "https://github.com/tpope/vim-sleuth.git" },
   { src = "https://github.com/tpope/vim-vinegar.git" },
   { src = "https://github.com/windwp/nvim-ts-autotag.git" },
@@ -62,6 +62,18 @@ local lsps = {
       css = {
         lint = {
           unknownAtRules = "ignore",
+        },
+      },
+    },
+  },
+  -- Completes var(--…) from every CSS file in the project, plus the
+  -- @rahul-choudhury/ui tokens (node_modules is skipped unless listed).
+  css_variables = {
+    settings = {
+      cssVariables = {
+        lookupFiles = {
+          "**/*.css",
+          "node_modules/@rahul-choudhury/ui/dist/styles/tokens.css",
         },
       },
     },
@@ -102,15 +114,11 @@ vim.opt.signcolumn = "yes"
 vim.opt.winborder = "rounded"
 vim.opt.termguicolors = true
 
-local background = "dark"
-if vim.fn.has("macunix") == 1 then
-  local appearance = vim.fn.systemlist("defaults read -g AppleInterfaceStyle 2>/dev/null")
-  background = appearance[1] == "Dark" and "dark" or "light"
-end
-vim.opt.background = background
-
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
+vim.keymap.set("n", "]q", "<cmd>cnext<cr>", { desc = "Next quickfix item" })
+vim.keymap.set("n", "[q", "<cmd>cprev<cr>", { desc = "Previous quickfix item" })
+vim.keymap.set("n", "<leader>q", "<cmd>cclose<cr>", { desc = "Close quickfix list" })
 
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
@@ -137,15 +145,40 @@ vim.api.nvim_create_user_command("PackUpdate", function()
 end, {})
 
 vim.pack.add(plugins, { load = true, confirm = false })
-vim.cmd.colorscheme(background == "light" and "zenwritten" or "zenbones")
+require("kanagawa").setup({
+  colors = {
+    theme = {
+      all = {
+        ui = { bg_gutter = "none" },
+      },
+    },
+  },
+  overrides = function(colors)
+    local ui = colors.theme.ui
+    -- Keep bordered floats flush with the editor, without dark surrounds.
+    return {
+      NormalFloat = { fg = ui.fg, bg = ui.bg },
+      FloatBorder = { fg = ui.float.fg_border, bg = ui.bg },
+      FloatTitle = { fg = ui.special, bg = ui.bg },
+      Pmenu = { fg = ui.fg, bg = ui.bg },
+      PmenuKind = { fg = ui.fg_dim, bg = ui.bg },
+      PmenuExtra = { fg = ui.special, bg = ui.bg },
+      PmenuSbar = { bg = ui.bg },
+      BlinkCmpMenuBorder = { link = "FloatBorder" },
+      BlinkCmpDocSeparator = { link = "FloatBorder" },
+    }
+  end,
+})
+if vim.env.TERM_PROGRAM == "rex" then
+  -- Leave 'background' unset so Neovim follows Rex between light and dark.
+  vim.cmd.colorscheme("rex")
+else
+  -- Fixed dark palette to match Ghostty.
+  vim.opt.background = "dark"
+  vim.cmd.colorscheme("kanagawa-dragon")
+end
 
 require("nvim-treesitter").install(treesitter_languages)
-require("markview").setup({})
-
-vim.keymap.set("n", "<leader>mp", "<cmd>Markview toggle<cr>", {
-  desc = "Toggle Markdown rendering",
-})
-
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("treesitter.setup", { clear = true }),
   callback = function(args)
@@ -173,6 +206,16 @@ end
 vim.lsp.enable(vim.tbl_keys(lsps))
 vim.lsp.document_color.enable(false)
 
+-- Cap informational floats; long documentation wraps instead of spanning the editor.
+local float_max_width = 80
+vim.diagnostic.config({ float = { max_width = float_max_width } })
+vim.keymap.set("n", "K", function()
+  vim.lsp.buf.hover({ max_width = float_max_width })
+end, { desc = "LSP hover" })
+vim.keymap.set("i", "<C-s>", function()
+  vim.lsp.buf.signature_help({ max_width = float_max_width })
+end, { desc = "LSP signature help" })
+
 require("blink.cmp").setup({
   keymap = { preset = "default" },
   cmdline = { enabled = false },
@@ -182,12 +225,14 @@ require("blink.cmp").setup({
     },
     documentation = {
       window = {
+        max_width = float_max_width,
         winhighlight = "Normal:Normal,FloatBorder:FloatBorder,EndOfBuffer:Normal",
       },
     },
   },
   signature = {
     window = {
+      max_width = float_max_width,
       winhighlight = "Normal:Normal,FloatBorder:FloatBorder",
     },
   },
@@ -198,23 +243,39 @@ require("conform").setup({
   formatters_by_ft = formatters_by_ft,
   formatters = {
     biome = { require_cwd = true },
-    prettier = { require_cwd = true },
   },
 })
 
-local fzf_lua = require("fzf-lua")
+require("mini.icons").setup()
+require("mini.icons").mock_nvim_web_devicons()
 
-fzf_lua.setup({
-  keymap = {
-    fzf = {
-      ["ctrl-q"] = "select-all+accept",
-    },
+require("diffview").setup()
+vim.keymap.set("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Review changes, including new files" })
+vim.keymap.set("n", "<leader>gD", "<cmd>DiffviewOpen HEAD<cr>", { desc = "Review tracked changes against HEAD" })
+vim.keymap.set("n", "<leader>gc", "<cmd>DiffviewClose<cr>", { desc = "Close diff review" })
+vim.keymap.set("n", "<leader>gr", "<cmd>DiffviewRefresh<cr>", { desc = "Refresh diff review" })
+
+local pick = require("mini.pick")
+
+pick.setup({
+  window = {
+    config = function()
+      local height = math.max(1, math.floor(0.5 * vim.o.lines))
+      local width = math.max(1, math.floor(0.5 * vim.o.columns))
+      return {
+        anchor = "NW",
+        height = height,
+        width = width,
+        row = math.floor(0.5 * (vim.o.lines - height)),
+        col = math.floor(0.5 * (vim.o.columns - width)),
+      }
+    end,
   },
 })
 
-vim.keymap.set("n", "<C-p>", fzf_lua.files)
-vim.keymap.set("n", "<C-g>", fzf_lua.grep)
-vim.keymap.set("n", "<C-l>", fzf_lua.live_grep)
+vim.keymap.set("n", "<C-p>", pick.builtin.files, { desc = "Find files" })
+vim.keymap.set("n", "<C-g>", pick.builtin.grep, { desc = "Grep, then filter results" })
+vim.keymap.set("n", "<C-l>", pick.builtin.grep_live, { desc = "Live grep" })
 
 require("nvim-ts-autotag").setup()
 require("nvim-autopairs").setup()
