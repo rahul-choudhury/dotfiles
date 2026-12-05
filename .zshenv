@@ -3,8 +3,8 @@ export SHELL_SESSIONS_DISABLE=1
 
 export FNM_COREPACK_ENABLED=true
 
-export VISUAL=nvim
-export EDITOR=nvim
+export VISUAL=vim
+export EDITOR=vim
 
 export KEYTIMEOUT=1
 
