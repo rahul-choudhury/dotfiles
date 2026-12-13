@@ -5,7 +5,7 @@ export VISUAL=nvim
 export EDITOR=nvim
 
 typeset -U path PATH
-path=($HOME/.local/bin $HOME/.bun/bin $path)
+path=($HOME/.local/bin $HOME/.bun/bin /opt/homebrew/opt/libpq/bin $path)
 export PATH
 
 # Vite+ bin (https://viteplus.dev)
