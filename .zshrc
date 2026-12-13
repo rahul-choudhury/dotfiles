@@ -35,6 +35,7 @@ zstyle ':completion:*' use-cache on
 zstyle ':completion:*' menu select
 zstyle ':completion:*' rehash true
 
+alias vim=nvim
 alias ls='ls --color=auto'
 alias ll='ls -lAhsF --color=auto'
 
