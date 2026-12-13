@@ -7,3 +7,6 @@ export EDITOR=nvim
 typeset -U path PATH
 path=($HOME/.local/bin $HOME/.bun/bin $path)
 export PATH
+
+# Vite+ bin (https://viteplus.dev)
+. "/Users/rahul/.config/vite-plus/env"

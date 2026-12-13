@@ -68,3 +68,6 @@ source "$HOME/.p10k.zsh"
 [ -s "/Users/rahul/.bun/_bun" ] && source "/Users/rahul/.bun/_bun"
 
 . "$HOME/.cargo/env"
+
+# Vite+ bin (https://viteplus.dev)
+. "/Users/rahul/.config/vite-plus/env"
