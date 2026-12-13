@@ -2,7 +2,11 @@ local home = os.getenv("HOME")
 
 -- Commands for a new project's tabs, in order. An empty one is a plain shell.
 -- Tabs are left unnamed so Rex can show what's running in them.
-local tabs = { "claude", "" }
+-- The agent tab runs Codex for work projects and Claude everywhere else.
+local agents = { work = "codex" }
+local function tabs_for(group)
+  return { agents[group] or "claude", "" }
+end
 
 -- Pick a project, then switch to its session, creating it if needed.
 rex.action{
@@ -31,8 +35,9 @@ rex.action{
       end
     end
 
+    local group = dir:match("([^/]+)/[^/]+$")
     local windows = {}
-    for _, command in ipairs(tabs) do
+    for _, command in ipairs(tabs_for(group)) do
       local options = { cwd = dir }
       -- Typed into a shell, so quitting the program leaves the tab open.
       if command ~= "" then options.initial_input = command .. "\r" end
