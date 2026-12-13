@@ -42,7 +42,7 @@ alias ll='ls -lAhsF --color=auto'
 # Save links to read later, or open the list when given none.
 later() {
   local file=~/read-later/read-later.md url
-  (( $# )) || { $EDITOR $file; return }
+  (( $# )) || { ${=EDITOR} $file; return }
   for url; do
     grep -qxF -e "- [ ] $url" -e "- [x] $url" $file || echo "- [ ] $url" >> $file
   done
