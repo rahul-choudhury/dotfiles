@@ -107,6 +107,10 @@ vim.opt.smartcase = true
 vim.opt.signcolumn = "yes"
 vim.opt.winborder = "rounded"
 
+if vim.fn.has("mac") == 0 and not os.getenv("DISPLAY") and not os.getenv("WAYLAND_DISPLAY") then
+  vim.g.clipboard = "osc52"
+end
+
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set({ "n", "v" }, "<leader>Y", [["+Y]])
 vim.keymap.set("n", "<leader>q", "<cmd>cclose<cr>", { desc = "Close quickfix list" })
