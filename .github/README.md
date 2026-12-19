@@ -29,6 +29,7 @@ Both systems get:
 - zsh as the login shell
 - [Vite+](https://viteplus.dev) with Node, bun and pnpm, plus the global language servers and CLIs
 - Rust, then the Neovim plugins and treesitter parsers
+- Rex's terminal type (`xterm-rex`), when `rex` is installed; on Linux also system-wide, so `sudo` programs work
 
 On macOS it installs Homebrew (with the Xcode Command Line Tools) and everything in `.Brewfile`.
 

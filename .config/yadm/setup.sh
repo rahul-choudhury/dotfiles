@@ -239,6 +239,19 @@ fi
 
 [[ $(uname -s) == Linux ]] && setup_linux_late
 
+step "Rex terminal type"
+# Gives Rex terminals TERM=xterm-rex, whose terminfo lets programs like Neovim
+# restore the cursor on exit; the ssh guard sends xterm-256color to other hosts.
+if command -v rex >/dev/null; then
+  rex terminfo setup
+  # System-wide too, so programs run through sudo find the entry.
+  if [[ $(uname -s) == Linux ]]; then sudo "$(command -v rex)" terminfo setup --system; fi
+  echo "    restart the Rex server (or log in again) for new terminals to pick it up"
+else
+  echo "    rex not installed yet; after installing it, run: rex terminfo setup"
+  if [[ $(uname -s) == Linux ]]; then echo "    and: sudo \"\$(command -v rex)\" terminfo setup --system"; fi
+fi
+
 step "Neovim plugins and treesitter parsers"
 # Plugins install from the lockfile on startup; the parsers are the ones init.lua lists.
 nvim --headless -c 'lua
