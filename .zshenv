@@ -11,5 +11,8 @@ path=($extra_path $path)
 unset extra_path
 export PATH
 
+[[ $OSTYPE == linux* && -S /run/user/$UID/podman/podman.sock ]] &&
+  export DOCKER_HOST=unix:///run/user/$UID/podman/podman.sock
+
 # Vite+ bin (https://viteplus.dev)
 [[ -r "$HOME/.config/vite-plus/env" ]] && . "$HOME/.config/vite-plus/env"
