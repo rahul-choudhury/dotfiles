@@ -74,9 +74,6 @@ bindkey '^ ' autosuggest-accept
 source "$ZSH_PLUGIN_DIR/powerlevel10k/powerlevel10k.zsh-theme"
 source "$HOME/.p10k.zsh"
 
-# bun completions
-[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
-
 [[ -r "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
 # Vite+ bin (https://viteplus.dev)

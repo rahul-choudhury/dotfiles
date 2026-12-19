@@ -5,7 +5,7 @@ export VISUAL=nvim
 export EDITOR=nvim
 
 typeset -U path PATH
-extra_path=($HOME/.local/bin $HOME/.bun/bin)
+extra_path=($HOME/.local/bin)
 [[ $OSTYPE == darwin* ]] && extra_path+=(/opt/homebrew/opt/libpq/bin)
 path=($extra_path $path)
 unset extra_path
