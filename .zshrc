@@ -1,4 +1,5 @@
 eval "$(/opt/homebrew/bin/brew shellenv)"
+source <(fzf --zsh)
 
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -13,20 +14,6 @@ setopt HIST_IGNORE_SPACE
 setopt HIST_SAVE_NO_DUPS
 
 KEYTIMEOUT=1
-
-# Ctrl+R: search history in Rex's picker, or with zsh's own search elsewhere.
-if [[ $TERM_PROGRAM == rex ]]; then
-  function rex-history {
-    local n=$(rex do history entries="$(fc -rl 1 | head -2000)" 2>/dev/null)
-    [[ -n $n ]] && BUFFER=$history[$n] CURSOR=$#BUFFER
-    zle reset-prompt
-  }
-  zle -N rex-history
-  bindkey '^R' rex-history
-  bindkey -M vicmd '^R' rex-history
-else
-  bindkey '^R' history-incremental-search-backward
-fi
 
 autoload -Uz compinit
 compinit
@@ -46,6 +33,12 @@ later() {
   for url; do
     grep -qxF -e "- [ ] $url" -e "- [x] $url" $file || echo "- [ ] $url" >> $file
   done
+}
+
+gp() {
+  COOLIFY_TOKEN="$(security find-generic-password -a "$USER" -s gp-coolify-token -w)" \
+    GP_GITHUB_APP_UUID="$(security find-generic-password -a "$USER" -s gp-github-app-uuid -w)" \
+    command gp "$@"
 }
 
 function vi-yank-pbcopy {
