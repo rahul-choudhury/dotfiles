@@ -5,8 +5,11 @@ export VISUAL=nvim
 export EDITOR=nvim
 
 typeset -U path PATH
-path=($HOME/.local/bin $HOME/.bun/bin /opt/homebrew/opt/libpq/bin $path)
+extra_path=($HOME/.local/bin $HOME/.bun/bin)
+[[ $OSTYPE == darwin* ]] && extra_path+=(/opt/homebrew/opt/libpq/bin)
+path=($extra_path $path)
+unset extra_path
 export PATH
 
 # Vite+ bin (https://viteplus.dev)
-. "/Users/rahul/.config/vite-plus/env"
+[[ -r "$HOME/.config/vite-plus/env" ]] && . "$HOME/.config/vite-plus/env"
